@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editar tarea {{ tarea.id }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+<header>
+  <h1>Editar tarea {{ tarea.id }}</h1>
+  <p>Al guardar, la tarea se reubica en el montículo y en el árbol AVL</p>
+</header>
+<main style="max-width:560px">
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% for categoria, texto in mensajes %}
+      <div class="aviso {{ categoria }}">{{ texto }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <section class="tarjeta">
+    <form method="post" action="{{ url_for('editar', id_tarea=tarea.id) }}">
+      <label for="id">Id (no se puede cambiar)</label>
+      <input id="id" value="{{ tarea.id }}" disabled>
+      <label for="descripcion">Descripción</label>
+      <input id="descripcion" name="descripcion" value="{{ tarea.descripcion }}" required>
+      <label for="prioridad">Prioridad</label>
+      <select id="prioridad" name="prioridad">
+        {% for p in ["alta", "media", "baja"] %}
+          <option value="{{ p }}" {% if tarea.prioridad == p %}selected{% endif %}>{{ p|capitalize }}</option>
+        {% endfor %}
+      </select>
+      <label for="fecha">Fecha de vencimiento</label>
+      <input id="fecha" name="fecha" type="date" value="{{ tarea.fecha_vencimiento.isoformat() }}" required>
+      <div class="acciones">
+        <button type="submit">Guardar cambios</button>
+        <a class="boton suave" href="{{ url_for('index') }}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+</main>
+</body>
+</html>

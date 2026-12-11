@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestor de tareas</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+<header>
+  <h1>Gestor de tareas</h1>
+  <p>Cola de prioridad con montículo máximo e índice por id con árbol AVL</p>
+</header>
+<main>
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% for categoria, texto in mensajes %}
+      <div class="aviso {{ categoria }}">{{ texto }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="fila">
+    <section class="tarjeta">
+      <h2>Agregar tarea</h2>
+      <form method="post" action="{{ url_for('agregar') }}">
+        <label for="id">Id (opcional, se asigna solo si lo dejas vacío)</label>
+        <input id="id" name="id" inputmode="numeric" placeholder="Ej: 104">
+        <label for="descripcion">Descripción</label>
+        <input id="descripcion" name="descripcion" required>
+        <label for="prioridad">Prioridad</label>
+        <select id="prioridad" name="prioridad">
+          <option value="alta">Alta</option>
+          <option value="media" selected>Media</option>
+          <option value="baja">Baja</option>
+        </select>
+        <label for="fecha">Fecha de vencimiento</label>
+        <input id="fecha" name="fecha" type="date" value="{{ hoy }}" required>
+        <div class="acciones"><button type="submit">Agregar</button></div>
+      </form>
+      <form method="post" action="{{ url_for('ejemplo') }}" class="acciones">
+        <button class="suave" type="submit">Cargar tareas de ejemplo</button>
+      </form>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Tarea más urgente</h2>
+      {% if urgente %}
+        <p><strong>{{ urgente.id }}</strong> · {{ urgente.descripcion }}</p>
+        <p><span class="etiqueta {{ urgente.prioridad }}">{{ urgente.prioridad }}</span>
+           vence {{ urgente.fecha_vencimiento.isoformat() }}</p>
+        <form method="post" action="{{ url_for('completar_urgente') }}" class="acciones">
+          <button type="submit">Completar la más urgente</button>
+        </form>
+      {% else %}
+        <p class="vacio">No hay tareas pendientes.</p>
+      {% endif %}
+
+      <h2 style="margin-top:1.4rem">Buscar por id (AVL)</h2>
+      <form method="get" action="{{ url_for('index') }}" class="busqueda">
+        <input name="buscar_id" inputmode="numeric" placeholder="Ej: 102" value="{{ buscado }}">
+        <button type="submit">Buscar</button>
+      </form>
+      {% if encontrada %}
+        <p style="margin-top:.8rem"><strong>{{ encontrada.id }}</strong> · {{ encontrada.descripcion }}<br>
+          <span class="etiqueta {{ encontrada.prioridad }}">{{ encontrada.prioridad }}</span>
+          vence {{ encontrada.fecha_vencimiento.isoformat() }}
+          · <a href="{{ url_for('editar', id_tarea=encontrada.id) }}">Editar</a></p>
+      {% endif %}
+    </section>
+  </div>
+
+  <section class="tarjeta">
+    <h2>Cola de prioridad (de más a menos urgente)</h2>
+    {% if cola %}
+    <div style="overflow-x:auto">
+    <table>
+      <tr><th>#</th><th>Id</th><th>Descripción</th><th>Prioridad</th><th>Vence</th><th></th></tr>
+      {% for t in cola %}
+      <tr>
+        <td>{{ loop.index }}</td><td>{{ t.id }}</td><td>{{ t.descripcion }}</td>
+        <td><span class="etiqueta {{ t.prioridad }}">{{ t.prioridad }}</span></td>
+        <td>{{ t.fecha_vencimiento.isoformat() }}</td>
+        <td><div class="acciones">
+          <a class="boton suave" href="{{ url_for('editar', id_tarea=t.id) }}">Editar</a>
+          <form method="post" action="{{ url_for('eliminar', id_tarea=t.id) }}">
+            <button class="peligro" type="submit">Completar</button>
+          </form>
+        </div></td>
+      </tr>
+      {% endfor %}
+    </table>
+    </div>
+    {% else %}
+      <p class="vacio">La cola está vacía.</p>
+    {% endif %}
+  </section>
+
+  <div class="fila">
+    <section class="tarjeta">
+      <h2>Índice AVL (ordenado por id)</h2>
+      <div class="datos">
+        <span>Tareas: {{ total }}</span><span>Altura: {{ altura }}</span><span>Rotaciones: {{ rotaciones }}</span>
+      </div>
+      {% if indexadas %}
+        <table>
+          <tr><th>Id</th><th>Descripción</th></tr>
+          {% for t in indexadas %}<tr><td>{{ t.id }}</td><td>{{ t.descripcion }}</td></tr>{% endfor %}
+        </table>
+      {% else %}<p class="vacio">El índice está vacío.</p>{% endif %}
+    </section>
+
+    <section class="tarjeta">
+      <h2>Estructura del árbol AVL</h2>
+      <pre>{{ arbol }}</pre>
+    </section>
+  </div>
+</main>
+</body>
+</html>

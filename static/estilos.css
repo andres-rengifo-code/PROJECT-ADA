@@ -1,0 +1,26 @@
+:root{--fondo:#f5f6fa;--tarjeta:#fff;--texto:#1f2430;--suave:#6b7280;--borde:#e3e6ee;--azul:#3b5bdb;--rojo:#d6336c;--verde:#2f9e44}
+@media (prefers-color-scheme:dark){:root{--fondo:#14161c;--tarjeta:#1d2029;--texto:#e8eaf0;--suave:#9aa3b2;--borde:#2c303c;--azul:#748ffc;--rojo:#f783ac;--verde:#69db7c}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--fondo);color:var(--texto)}
+header{padding:1.2rem 1.5rem;border-bottom:1px solid var(--borde);background:var(--tarjeta)}
+header h1{margin:0;font-size:1.3rem}header p{margin:.2rem 0 0;color:var(--suave);font-size:.9rem}
+main{max-width:1100px;margin:0 auto;padding:1.5rem;display:grid;gap:1.2rem}
+.fila{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.tarjeta{background:var(--tarjeta);border:1px solid var(--borde);border-radius:12px;padding:1.1rem}
+.tarjeta h2{margin:0 0 .8rem;font-size:1.05rem}
+label{display:block;font-size:.85rem;color:var(--suave);margin:.6rem 0 .2rem}
+input,select{width:100%;padding:.55rem .7rem;border:1px solid var(--borde);border-radius:8px;background:var(--fondo);color:var(--texto);font:inherit}
+button,.boton{display:inline-block;padding:.5rem .9rem;border:0;border-radius:8px;background:var(--azul);color:#fff;font:inherit;cursor:pointer;text-decoration:none}
+button.peligro{background:var(--rojo)}button.suave,.boton.suave{background:transparent;color:var(--texto);border:1px solid var(--borde)}
+.acciones{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.5rem .4rem;border-bottom:1px solid var(--borde)}th{color:var(--suave);font-weight:500}
+td form{display:inline}td .acciones{margin:0}
+.etiqueta{padding:.15rem .55rem;border-radius:999px;font-size:.78rem;border:1px solid currentColor}
+.alta{color:var(--rojo)}.media{color:#e8890c}.baja{color:var(--verde)}
+.aviso{padding:.7rem 1rem;border-radius:8px;border:1px solid var(--borde)}
+.aviso.ok{border-color:var(--verde);color:var(--verde)}.aviso.error{border-color:var(--rojo);color:var(--rojo)}
+pre{margin:0;overflow-x:auto;font-size:.85rem;line-height:1.5}
+.datos{display:flex;gap:1.5rem;flex-wrap:wrap;color:var(--suave);font-size:.85rem;margin-bottom:.6rem}
+.vacio{color:var(--suave)}
+.busqueda{display:flex;gap:.5rem}.busqueda input{flex:1}
