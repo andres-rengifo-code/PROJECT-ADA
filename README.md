@@ -1,4 +1,4 @@
-# Gestor de tareas con montículo y árbol AVL
+# Gestor de tareas y árbol AVL
 
 Proyecto de Análisis y Desarrollo de Algoritmos (ADA). Es una aplicación web de productividad donde cada tarea se guarda en **dos estructuras de datos a la vez**:
 
