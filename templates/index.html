@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="rejilla">
+
+  <section class="principal">
+    <div class="encabezado-lista">
+      <h1>Tareas pendientes <span class="contador">{{ total }}</span></h1>
+      {% if tareas %}
+      <form method="post" action="{{ url_for('completar_urgente') }}">
+        <button class="boton boton-principal" type="submit">Completar la más urgente</button>
+      </form>
+      {% endif %}
+    </div>
+
+    {% if tareas %}
+    <ol class="lista">
+      {% for t in tareas %}
+      <li class="tarea {% if loop.first %}tarea-siguiente{% endif %}">
+        <span class="etiqueta etiqueta-{{ t.prioridad }}">{{ t.prioridad|capitalize }}</span>
+        <div class="tarea-datos">
+          <p class="tarea-titulo">{{ t.descripcion }}</p>
+          <p class="tarea-meta">
+            Id {{ t.id }} · Vence {{ t.fecha_vencimiento.strftime('%d/%m/%Y') }}
+            {% if t.fecha_vencimiento < hoy %}<strong class="vencida">Vencida</strong>{% endif %}
+            {% if loop.first %}<strong class="siguiente">Siguiente en la cola</strong>{% endif %}
+          </p>
+        </div>
+        <div class="tarea-acciones">
+          <a class="boton" href="{{ url_for('editar', id_tarea=t.id) }}">Editar</a>
+          <form method="post" action="{{ url_for('completar', id_tarea=t.id) }}">
+            <button class="boton" type="submit">Completar</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <div class="vacio">
+      <p>No hay tareas. Agrega una desde el formulario o carga las tres del enunciado.</p>
+      <form method="post" action="{{ url_for('cargar_ejemplo') }}">
+        <button class="boton" type="submit">Cargar tareas de ejemplo</button>
+      </form>
+    </div>
+    {% endif %}
+  </section>
+
+  <aside class="lateral">
+
+    <section class="panel">
+      <h2>Agregar tarea</h2>
+      <form class="formulario" method="post" action="{{ url_for('agregar') }}">
+        <label>Id
+          <input type="number" name="id" min="1" required>
+        </label>
+        <label>Descripción
+          <input type="text" name="descripcion" required>
+        </label>
+        <label>Prioridad
+          <select name="prioridad" required>
+            <option value="alta">Alta</option>
+            <option value="media" selected>Media</option>
+            <option value="baja">Baja</option>
+          </select>
+        </label>
+        <label>Fecha de vencimiento
+          <input type="date" name="fecha" required>
+        </label>
+        <button class="boton boton-principal" type="submit">Agregar tarea</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Buscar por id</h2>
+      <form class="formulario fila" method="get" action="{{ url_for('index') }}">
+        <input type="number" name="q" min="1" value="{{ consulta }}" aria-label="Id de la tarea" required>
+        <button class="boton" type="submit">Buscar</button>
+      </form>
+      {% if encontrada %}
+      <div class="resultado">
+        <span class="etiqueta etiqueta-{{ encontrada.prioridad }}">{{ encontrada.prioridad|capitalize }}</span>
+        <p class="tarea-titulo">{{ encontrada.descripcion }}</p>
+        <p class="tarea-meta">
+          Id {{ encontrada.id }} · Vence {{ encontrada.fecha_vencimiento.strftime('%d/%m/%Y') }}
+        </p>
+        <a class="boton" href="{{ url_for('editar', id_tarea=encontrada.id) }}">Editar</a>
+      </div>
+      {% elif error_busqueda %}
+      <p class="aviso aviso-error">{{ error_busqueda }}</p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Estado de las estructuras</h2>
+      <dl class="datos">
+        <div><dt>Tareas</dt><dd>{{ total }}</dd></div>
+        <div><dt>Altura del AVL</dt><dd>{{ altura }}</dd></div>
+        <div><dt>Rotaciones</dt><dd>{{ rotaciones }}</dd></div>
+      </dl>
+      <h3>Montículo (ids por posición)</h3>
+      <p class="codigo">{{ heap_ids if heap_ids else '(vacío)' }}</p>
+      <h3>Árbol AVL</h3>
+      <pre class="codigo">{{ arbol_texto }}</pre>
+    </section>
+
+  </aside>
+</div>
+{% endblock %}
